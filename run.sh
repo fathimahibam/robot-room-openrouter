@@ -20,6 +20,12 @@ if [ "${1:-}" = "--openrouter" ] && [ -z "${OPENROUTER_API_KEY:-}" ]; then
   echo "Set OPENROUTER_API_KEY before starting with --openrouter."
   exit 1
 fi
+if pgrep -f "gz sim (server|-r)" >/dev/null 2>&1; then
+  echo "Error: an older Gazebo server is already running and would cause pose/topic conflicts."
+  echo "Stop it first with: pkill -f 'gz sim (server|-r)'"
+  echo "Then verify with:   pgrep -af 'gz sim'"
+  exit 1
+fi
 mkdir -p logs
 python world.py
 pids=()
@@ -35,10 +41,12 @@ cleanup() {
   trap - EXIT INT TERM
   for pid in "${pids[@]}"; do
     kill -TERM -- "-$pid" 2>/dev/null || true
+    pkill -TERM -s "$pid" 2>/dev/null || true
   done
   sleep 1
   for pid in "${pids[@]}"; do
     kill -KILL -- "-$pid" 2>/dev/null || true
+    pkill -KILL -s "$pid" 2>/dev/null || true
   done
 }
 check_alive() {
