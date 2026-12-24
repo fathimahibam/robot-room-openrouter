@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+logs/
+backups/
+*.bak
+*.save
+*.before_fix
+control_backup.py
+.env
+weights/
